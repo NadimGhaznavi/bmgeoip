@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1536 1024" xml:lang="en">
+  <title>How an IP lookup works</title>
+  <desc>HTTP and ZeroMQ clients send one IP address to the same lookup service. It validates the address before querying MariaDB and returns all matching ranges as JSON. If no range matches, the result list is empty.</desc>
+  <!-- BMGeoIP 931ec8a: server/{BMGeoIPServer,BMGeoIPHandler,LookupHandler}.py,
+       constants/DBMGeoIP.py and interface/{GeoIpLookup,GeoIpDb}.py under bmgeoip/. -->
+  <g id="clients" text-anchor="middle">
+    <rect class="external" x="46" y="212" width="318" height="222" rx="26"/>
+    <use xlink:href="#code" x="169" y="237" width="72" height="72"/>
+    <text x="205" y="358">HTTP client</text>
+    <text class="note" x="205" y="401">Port 54300</text>
+    <rect class="external" x="46" y="530" width="318" height="222" rx="26"/>
+    <use xlink:href="#message" x="169" y="555" width="72" height="72"/>
+    <text x="205" y="676">ZeroMQ client</text>
+    <text class="note" x="205" y="719">Port 54301</text>
+  </g>
+  <g id="service" text-anchor="middle">
+    <rect class="internal" x="584" y="212" width="382" height="540" rx="26"/>
+    <use xlink:href="#server" x="731" y="272" width="88" height="88"/>
+    <text x="775" y="424">Lookup service</text>
+    <text class="note" x="775" y="472">Validate IPv4 or IPv6</text>
+    <path class="divider" d="M620 516H930"/>
+    <text class="accent" x="775" y="591">No matching range</text>
+    <text class="label" x="775" y="639">Return an empty list</text>
+  </g>
+  <g id="database" text-anchor="middle">
+    <rect class="external" x="1196" y="338" width="292" height="288" rx="26"/>
+    <use xlink:href="#book" x="1302" y="378" width="80" height="80"/>
+    <text x="1342" y="520">MariaDB</text>
+    <text class="note" x="1342" y="571">IP ranges</text>
+  </g>
+  <g id="requests" text-anchor="middle">
+    <path class="link" d="M372 292H575"/>
+    <text class="label" x="474" y="269">IP address</text>
+    <path class="link" d="M372 610H575"/>
+    <text class="label" x="474" y="587">IP address</text>
+    <path class="link" d="M974 430H1187"/>
+    <text class="label" x="1081" y="407">Range query</text>
+  </g>
+  <g id="replies" text-anchor="middle">
+    <path class="return" d="M1188 566H975"/>
+    <text class="label" x="1081" y="543">Matching rows</text>
+    <path class="return" d="M576 398H373"/>
+    <text class="label" x="474" y="375">JSON</text>
+    <path class="return" d="M576 716H373"/>
+    <text class="label" x="474" y="693">JSON</text>
+  </g>
+</svg>

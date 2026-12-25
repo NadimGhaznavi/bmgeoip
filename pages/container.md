@@ -1,9 +1,11 @@
 ---
 title: Active/passive refresh and K3s lookups
-layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: bmgeoip-container
+permalink: /pages/container/
 ---
-
-[Documentation index]({{ site.baseurl }}{% link index.md %})
 
 Use this arrangement to keep lookups available when one worker is offline.
 Wintermute and Neuromancer can each run the refresh tool. Both use the same
@@ -54,3 +56,7 @@ See the [operator runbook](https://github.com/NadimGhaznavi/bmgeoip/blob/main/do
 for prerequisites, installation and rollback. The
 [standalone server]({{ site.baseurl }}{% link pages/server.md %}) keeps its
 local schedule and database.
+
+---
+
+[Documentation index]({{ '/' | relative_url }})

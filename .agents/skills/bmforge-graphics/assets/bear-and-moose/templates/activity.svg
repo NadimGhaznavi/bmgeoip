@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1024" xml:lang="en">
+  <title>Envelope validation</title>
+  <desc>Receive a request. Dispatch a valid envelope to the application handler. Reject an invalid envelope without dispatch. Send one reply on either path.</desc>
+  <g text-anchor="middle">
+    <rect class="internal" x="50" y="393" width="300" height="142" rx="25"/>
+    <text x="200" y="456">Receive</text>
+    <text class="note" x="200" y="499">One request</text>
+    <path class="link" d="M355 464H433"/>
+    <path class="internal" d="M443 464 615 302 787 464 615 626Z"/>
+    <text x="615" y="455">Valid</text>
+    <text x="615" y="494">envelope?</text>
+    <path class="link" d="M615 296V273Q615 250 638 250H887"/>
+    <text class="label" x="762" y="230">Yes</text>
+    <rect class="internal" x="896" y="186" width="274" height="128" rx="25"/>
+    <text x="1033" y="245">Dispatch</text>
+    <text class="note" x="1033" y="284">Run handler</text>
+    <path class="link" d="M615 632V655Q615 678 638 678H887"/>
+    <text class="label" x="762" y="658">No</text>
+    <rect class="internal" x="896" y="614" width="274" height="128" rx="25"/>
+    <text x="1033" y="673">Reject</text>
+    <text class="note" x="1033" y="712">Build error</text>
+    <path class="link" d="M1176 250H1338Q1360 250 1360 272V384"/>
+    <path class="link" d="M1176 678H1338Q1360 678 1360 656V544"/>
+    <rect class="internal" x="1228" y="393" width="264" height="142" rx="25"/>
+    <text x="1360" y="456">Send</text>
+    <text class="note" x="1360" y="499">One reply</text>
+  </g>
+</svg>

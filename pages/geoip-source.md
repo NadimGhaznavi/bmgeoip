@@ -1,9 +1,11 @@
-````markdown
 ---
-title: GeoIP CSV Retrieval
+title: Download the GeoIP datasets
+lang: en
+locale: en-US
+language_name: English
+translation_key: bmgeoip-geoip-source
+permalink: /pages/geoip-source/
 ---
-
-[Documentation index]({{ site.baseurl }}{% link index.md %})
 
 Download public [ipapi.is datasets](https://github.com/ipapi-is/ipapi) without credentials:
 
@@ -21,4 +23,7 @@ source.download(6, directory / "ipv6.csv")
 Downloads are validated before replacing existing files. Failures preserve the previous dataset.
 
 [Server setup]({{ site.baseurl }}{% link pages/server.md %}) · [API reference]({{ site.baseurl }}{% link pages/api.md %})
-````
+
+---
+
+[Documentation index]({{ '/' | relative_url }})

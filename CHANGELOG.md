@@ -1,10 +1,30 @@
 ---
 title: Changelog
-layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: bmgeoip-changelog
 permalink: /CHANGELOG/
 ---
 
 ## [Unreleased]
+
+## [1.6.0] - 2026-12-25 @ 12:15
+
+### Summary
+
+The Bear & Moose documentation site now links directly to server setup,
+browser lookups and the API. Contributors can track work across project
+switches and record release tags with DevLog.
+
+### Added
+
+- Show how HTTP and ZeroMQ lookups reach MariaDB in a new API diagram.
+- Pin the BMForge DevLog skill and link its workflow from the project instructions.
+
+### Fixed
+
+- Restore the lookup, CSV, development and coding guides and fix the broken server setup link.
 
 ## [1.5.1] - 2026-12-25 @ 11:23
 
@@ -182,3 +202,7 @@ This release is named for the element **Helium (He)**. Helium was detected in th
 - Establish the Bear & Moose GeoIP project documentation site and logo.
 - Use the project logo as the site favicon.
 - Add a project version constant and changelog to prepare for release tooling.
+
+---
+
+[Documentation index]({{ '/' | relative_url }})

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1536 1024" xml:lang="en">
+  <title>Project architecture</title>
+  <desc>The architect approves the design. BMForge supplies pinned skills to the project repository. The coding agent follows those skills to build and test the application. Only application code is installed at runtime.</desc>
+  <g id="repository">
+    <rect class="group" x="495" y="489" width="996" height="317" rx="32"/>
+    <text x="535" y="544">Project repository</text>
+    <path class="divider" d="M510 568H978M1043 568H1475"/>
+  </g>
+  <g id="actors" text-anchor="middle">
+    <rect class="external" x="45" y="210" width="344" height="192" rx="26"/>
+    <use xlink:href="#person" x="185" y="230" width="64" height="64"/>
+    <text x="217" y="336">Architect</text>
+    <text class="note" x="217" y="374">Requirements</text>
+    <rect class="internal" x="590" y="210" width="364" height="192" rx="26"/>
+    <use xlink:href="#agent" x="740" y="230" width="64" height="64"/>
+    <text x="772" y="336">Coding agent</text>
+    <text class="note" x="772" y="374">Implementation</text>
+    <rect class="external" x="1124" y="210" width="367" height="192" rx="26"/>
+    <use xlink:href="#server" x="1275" y="230" width="64" height="64"/>
+    <text x="1307" y="336">Application</text>
+    <text class="note" x="1307" y="374">Independent runtime</text>
+  </g>
+  <g id="components" text-anchor="middle">
+    <rect class="external" x="45" y="595" width="344" height="175" rx="26"/>
+    <use xlink:href="#book" x="188" y="611" width="58" height="58"/>
+    <text x="217" y="710">BMForge</text>
+    <text class="note" x="217" y="747">Specifications</text>
+    <rect class="internal" x="535" y="595" width="407" height="175" rx="24"/>
+    <use xlink:href="#book" x="710" y="611" width="58" height="58"/>
+    <text x="739" y="710">Pinned skills</text>
+    <text class="note" x="739" y="747">Project guidance</text>
+    <rect class="internal" x="1065" y="595" width="385" height="175" rx="24"/>
+    <use xlink:href="#code" x="1229" y="611" width="58" height="58"/>
+    <text x="1258" y="710">Code and tests</text>
+    <text class="note" x="1258" y="747">Owned by the project</text>
+  </g>
+  <g id="relationships">
+    <path class="link" d="M394 306H581"/>
+    <text class="label" x="488" y="285" text-anchor="middle">Approves</text>
+    <path class="link" d="M394 687H527"/>
+    <text class="label" x="455" y="666" text-anchor="middle">Pin</text>
+    <path class="link" d="M914 590V411"/>
+    <text class="label" x="890" y="451" text-anchor="end">Guides</text>
+    <path class="link" d="M959 306H988Q1010 306 1010 328V661Q1010 683 1032 683H1057"/>
+    <text class="label" x="1028" y="451">Builds</text>
+    <path class="link" d="M1292 590V411"/>
+    <text class="label" x="1308" y="451">Install code</text>
+  </g>
+</svg>

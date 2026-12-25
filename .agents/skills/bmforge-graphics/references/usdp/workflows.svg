@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 168 1536 680" role="img" aria-labelledby="title desc" xml:lang="en">
+  <title id="title">BMForge — Workflows across iterations</title>
+  <desc id="desc">In one possible project the highlighted elaboration iteration involves all five workflows. The bands show changing emphasis, without prescribing a schedule.</desc>
+  <metadata>BMFORGE_COMPONENT {"id":"bmforge.graphics","spec_version":"0.1.0"} • bear-and-moose</metadata>
+  <defs>
+    <linearGradient id="panel" x2="0" y2="1">
+      <stop stop-color="#171A21" />
+      <stop offset="1" stop-color="#101319" />
+    </linearGradient>
+    <linearGradient id="edge" x2="1" y2="1">
+      <stop stop-color="#FFAA32" />
+      <stop offset=".55" stop-color="#FF8000" />
+    </linearGradient>
+    <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="22" markerHeight="20" refX="20" refY="10" orient="auto">
+      <path d="M0 0 21 10 0 20 4 10Z" fill="#F5F5F5" />
+    </marker>
+    <symbol fill="none" stroke="#FF8000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" id="person" viewBox="0 0 64 64">
+      <circle cx="32" cy="18" r="12" />
+      <path d="M9 57v-3c0-24 46-24 46 0v3Z" />
+    </symbol>
+    <symbol fill="none" stroke="#FF8000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" id="agent" viewBox="0 0 64 64">
+      <rect x="8" y="17" width="48" height="38" rx="8" />
+      <path d="M32 17V6m-4 0h8M21 29v5m22-5v5M25 44h14M3 30v12m58-12v12" />
+    </symbol>
+    <symbol fill="none" stroke="#FF8000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" id="book" viewBox="0 0 64 64">
+      <path d="M32 15Q21 6 5 10v40q16-4 27 5 11-9 27-5V10Q43 6 32 15v40M14 22l9 2m-9 9 9 2m18-11 9-2m-9 13 9-2" />
+    </symbol>
+    <symbol fill="none" stroke="#FF8000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" id="code" viewBox="0 0 64 64">
+      <rect x="4" y="7" width="56" height="50" rx="6" />
+      <path d="M5 20h54M13 14h1m7 0h1M21 31l-8 8 8 8m22-16 8 8-8 8M35 28l-6 22" />
+    </symbol>
+    <symbol fill="none" stroke="#FF8000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" id="server" viewBox="0 0 64 64">
+      <rect x="5" y="7" width="54" height="21" rx="4" />
+      <rect x="5" y="36" width="54" height="21" rx="4" />
+      <path d="M14 17h1m8 0h1m15 0h11M14 46h1m8 0h1m15 0h11" />
+    </symbol>
+    <symbol fill="none" stroke="#FF8000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" id="message" viewBox="0 0 64 64">
+      <rect x="5" y="12" width="54" height="40" rx="5" />
+      <path d="M7 15l25 21 25-21" />
+    </symbol>
+  </defs>
+  <style>
+    text { font-family: "DejaVu Sans", Arial, sans-serif; fill: #F5F5F5; font-size: 32px; font-weight: 700 }
+    .project { font-size: 72px }
+    .view { font-size: 40px; font-weight: 400; fill: #B5B5B8 }
+    .note { font-size: 26px; fill: #B5B5B8; font-weight: 400 }
+    .label { font-size: 26px; font-weight: 400 }
+    .accent { fill: #FFAA32; font-size: 26px }
+    .group { fill: #101319; stroke: #FF8000; stroke-width: 5 }
+    .internal, .external { fill: url(#panel); stroke: url(#edge); stroke-width: 5 }
+    .external { stroke: #686B70 }
+    .link, .return { stroke: #F5F5F5; stroke-width: 4; fill: none; stroke-linejoin: round; marker-end: url(#arrow) }
+    .return { stroke-dasharray: 12 8 }
+    .divider { stroke: #686B70; stroke-width: 3; stroke-dasharray: 10 9; fill: none }
+  </style>
+  <rect width="1536" height="1024" fill="#0B0E14" />
+  <g id="content">
+    <text x="46" y="221" class="accent">PHASES</text>
+    <g text-anchor="middle">
+      <text x="435" y="221">Inception</text>
+      <text x="705" y="221">Elaboration</text>
+      <text x="1055" y="221">Construction</text>
+      <text x="1365" y="221">Transition</text>
+    </g>
+    <path class="divider" d="M310 242H1480 M560 245V745 M850 245V745 M1260 245V745" />
+    <rect x="704" y="253" width="134" height="547" rx="19" class="internal" />
+    <g class="accent">
+      <path d="M310 326C390 325 398 270 480 270S592 305 654 300S752 313 850 315S967 297 1004 312S1185 323 1280 317S1382 322 1480 326Z" />
+      <path d="M310 423C445 421 469 400 524 398S627 353 683 365S758 387 831 391S912 406 988 399S1070 420 1170 414S1283 422 1350 413L1480 423Z" />
+      <path d="M310 520C435 517 517 508 575 498S692 434 785 458S882 489 954 486S1060 509 1132 502S1330 515 1480 520Z" />
+      <path d="M310 617C450 617 570 612 650 600S752 597 809 580S919 547 970 552S1038 543 1092 554S1174 547 1236 575S1353 604 1480 617Z" />
+      <path d="M310 714C420 714 475 701 535 704S642 708 706 695S783 690 859 699S977 677 1038 683S1133 664 1187 655S1250 644 1320 669S1415 690 1480 714Z" />
+    </g>
+    <g class="label">
+      <text x="46" y="315">Requirements</text>
+      <text x="46" y="412">Analysis</text>
+      <text x="46" y="509">Design</text>
+      <text x="46" y="606">Implementation</text>
+      <text x="46" y="703">Test</text>
+    </g>
+    <text x="46" y="778" class="accent">ITERATIONS</text>
+    <g text-anchor="middle">
+      <text x="435" y="778">1</text>
+      <text x="630" y="778">2</text>
+      <text x="771" y="778" class="accent">3</text>
+      <text x="915" y="778">4</text>
+      <text x="1055" y="778">5</text>
+      <text x="1190" y="778">6</text>
+      <text x="1365" y="778">7</text>
+    </g>
+  </g>
+</svg>
