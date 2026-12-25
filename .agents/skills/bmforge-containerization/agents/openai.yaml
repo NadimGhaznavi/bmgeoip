@@ -1,0 +1,4 @@
+interface:
+  display_name: "BMForge Containerization"
+  short_description: "Prepare images for publication through BMOps"
+  default_prompt: "Use $bmforge-containerization to prepare this project’s release recipe and standard scripts. Request publication through BMOps only when authorized."

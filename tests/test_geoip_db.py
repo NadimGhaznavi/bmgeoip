@@ -57,7 +57,12 @@ class GeoIpDbTests(unittest.TestCase):
     def test_lookup_query_uses_prefix_index(self):
         records = GeoIpDb(self.db)
         path = self.root / 'ipv4.csv'
-        path.write_bytes(csv_data())
+        # A single row lets MariaDB use only the IP-family part of the index.
+        with path.open('wb') as output:
+            output.write(csv_data())
+            for i in range(3000):
+                address = str(ip_address(0x0a000000 + i))
+                output.write(csv_data(4, {'start_ip': address, 'end_ip': address}).split(b'\n', 1)[1])
         records.load(4, path)
         query = self.db.query
         plans = []

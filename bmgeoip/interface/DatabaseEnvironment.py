@@ -20,7 +20,7 @@ class DatabaseEnvironment:
     @staticmethod
     def validate(values: dict[str, str]) -> None:
         required = {'DB_HOST', 'DB_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD'}
-        if not required <= values.keys() or values.keys() - required - {'DB_SOCKET'}:
+        if not required <= values.keys() or values.keys() - required - {'DB_SOCKET', 'DB_CA'}:
             raise ValueError('Unexpected database environment fields.')
         if any(not isinstance(value, str) for value in values.values()):
             raise ValueError('Database settings must be text.')
