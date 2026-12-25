@@ -99,6 +99,43 @@ class SharedTests(TestCase):
         self.assertEqual(self.db.query('SELECT owner FROM GeoIpRefresh')[0]['owner'], 'second')
         self.assertEqual(self.db.query('SELECT * FROM GeoIpImport'), [])
 
+    def test_ipv6_tls_failures_preserve_both_families_until_takeover(self):
+        from io import BytesIO
+        import ssl
+        from unittest.mock import patch
+        from bmgeoip.constants.DGeoIp import DGeoIp
+        from test_geoip_source import FailedRead, record_error, zipped
+
+        def archive(version):
+            return BytesIO(zipped(csv_data(version, {'country': 'Updated'}),
+                                  DGeoIp.MEMBER.format(version=version)))
+
+        self.assertTrue(self.tick())
+        original = self.lookup.status()
+        self.db.execute('UPDATE GeoIpRefresh SET completed_slot=NULL WHERE singleton=1')
+        self.source = GeoIpSource()
+        failures = [archive(4), FailedRead(record_error()), FailedRead(record_error())]
+        with self.assertLogs(level='WARNING'), \
+                patch('bmgeoip.interface.GeoIpSource.urlopen', side_effect=failures) as opened:
+            with self.assertRaises(ssl.SSLError):
+                self.tick()
+            self.assertFalse(self.tick())
+            self.assertEqual(opened.call_count, 3)
+        self.assertEqual(self.lookup.status(), original)
+        for ip in ('8.8.8.8', '2606:4700::1'):
+            self.assertEqual(self.lookup.lookup(ip)['results'][0]['country'], 'Canada')
+        self.expire()
+        retry = [archive(4), FailedRead(record_error()), archive(6)]
+        with self.assertLogs(level='WARNING'), \
+                patch('bmgeoip.interface.GeoIpSource.urlopen', side_effect=retry) as opened:
+            self.assertTrue(refresh(self.store, self.source, 'standby', self.root, ZONE))
+            self.assertEqual([c.args[0] for c in opened.call_args_list],
+                             [DGeoIp.URL.format(version=v) for v in (4, 6, 6)])
+            self.assertFalse(self.tick())
+        for ip in ('8.8.8.8', '2606:4700::1'):
+            self.assertEqual(self.lookup.lookup(ip)['results'][0]['country'], 'Updated')
+        self.assertEqual(self.db.query('SELECT COUNT(*) AS n FROM GeoIpRows')[0]['n'], 2)
+
     def test_missing_lock_cannot_pass_as_standby(self):
         self.db.execute('DELETE FROM GeoIpRefresh')
         with self.assertRaisesRegex(RuntimeError, 'coordination row'):

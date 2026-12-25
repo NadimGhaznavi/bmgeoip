@@ -22,7 +22,12 @@ it while processing. With a healthy cluster and standby, takeover normally
 starts within about 16 minutes of the last renewal. Either host may win
 the next election.
 
-The owner downloads to temporary scratch space. It validates the CSVs,
+The owner downloads to temporary scratch space. If TLS rejects a record
+while reading an archive, the owner discards that download and fetches
+that archive once more over a fresh verified connection. A second failure
+leaves the previous publication in place.
+
+The owner validates the CSVs,
 reuses unchanged families and stages changed rows in batches of 1,000.
 Each batch checks the claim number and expiry. The final transaction
 publishes both families and marks the slot complete. Readers continue

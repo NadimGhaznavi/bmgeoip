@@ -3,9 +3,10 @@
 import csv
 from io import BytesIO, StringIO
 from pathlib import Path
+import ssl
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, call, patch
 from urllib.error import HTTPError, URLError
 from zipfile import BadZipFile, ZipFile
 
@@ -33,6 +34,25 @@ def zipped(data, member=DGeoIp.MEMBER.format(version=4)):
     with ZipFile(stream, "w") as archive:
         archive.writestr(member, data)
     return stream.getvalue()
+
+
+class FailedRead(BytesIO):
+    """Serve a partial body, then fail while reading the next chunk."""
+
+    def __init__(self, error):
+        super().__init__(b'partial response')
+        self.error = error
+
+    def read(self, size=-1):
+        if self.tell():
+            raise self.error
+        return super().read(size)
+
+
+def record_error(reason='RECORD_LAYER_FAILURE'):
+    error = ssl.SSLError('provider read failed')
+    error.reason = reason
+    return error
 
 
 class GeoIpSourceTests(unittest.TestCase):
@@ -99,6 +119,75 @@ class GeoIpSourceTests(unittest.TestCase):
                 with patch("bmgeoip.interface.GeoIpSource.urlopen", side_effect=error):
                     with self.assertRaises(type(error)):
                         GeoIpSource().download(4, self.destination)
+                self.assert_preserved()
+
+    def test_record_failure_restarts_verified_download_from_zero_once(self):
+        for reason in ('RECORD_LAYER_FAILURE', 'DECRYPTION_FAILED_OR_BAD_RECORD_MAC'):
+            with self.subTest(reason=reason):
+                failed = FailedRead(record_error(reason))
+                data = zipped(csv_data())
+                good = BytesIO(data)
+                good.headers = {'Content-Length': str(len(data))}
+                updates = []
+
+                def reopen(url, timeout):
+                    if not failed.closed:
+                        return failed
+                    archive, = self.directory.glob('.bmgeoip-*/source.zip')
+                    self.assertEqual(archive.stat().st_size, 0)
+                    return good
+
+                with patch('bmgeoip.interface.GeoIpSource.urlopen', side_effect=reopen) as opened, \
+                        self.assertLogs(level='WARNING') as logs:
+                    GeoIpSource().download(4, self.destination, lambda *args: updates.append(args))
+                self.assertEqual(opened.call_args_list,
+                                 [call(DGeoIp.URL.format(version=4), timeout=DGeoIp.DOWNLOAD_TIMEOUT)] * 2)
+                self.assertIn('IPv4', logs.output[0])
+                self.assertIn(reason, logs.output[0])
+                self.assertIn(('downloading', len(data), len(data)), updates)
+                self.assertEqual(self.destination.read_bytes(), csv_data())
+                self.assertTrue(good.closed)
+
+    def test_second_tls_failure_ends_attempt_and_preserves_data(self):
+        responses = [FailedRead(record_error()), FailedRead(record_error())]
+        with patch('bmgeoip.interface.GeoIpSource.urlopen', side_effect=responses) as opened, \
+                self.assertLogs(level='WARNING') as logs, self.assertRaises(ssl.SSLError) as caught:
+            GeoIpSource().download(4, self.destination)
+        self.assertIs(caught.exception, responses[1].error)
+        self.assertEqual(opened.call_count, 2)
+        self.assertIn('attempt 2/2', logs.output[-1])
+        self.assert_preserved()
+
+    def test_other_tls_and_progress_failures_are_never_retried(self):
+        for failure in (ssl.SSLCertVerificationError('untrusted'), ssl.SSLError('unknown'),
+                        record_error('TLSV1_ALERT_INTERNAL_ERROR')):
+            with self.subTest(failure=failure), \
+                    patch('bmgeoip.interface.GeoIpSource.urlopen', return_value=FailedRead(failure)) as opened:
+                with self.assertRaises(ssl.SSLError) as caught:
+                    GeoIpSource().download(4, self.destination)
+                self.assertIs(caught.exception, failure)
+                self.assertEqual(opened.call_count, 1)
+                self.assert_preserved()
+        with patch('bmgeoip.interface.GeoIpSource.urlopen', side_effect=record_error()) as opened:
+            with self.assertRaises(ssl.SSLError):
+                GeoIpSource().download(4, self.destination)
+            self.assertEqual(opened.call_count, 1)
+        with patch('bmgeoip.interface.GeoIpSource.urlopen', return_value=BytesIO(b'data')) as opened:
+            with self.assertRaises(ssl.SSLError):
+                GeoIpSource().download(4, self.destination, Mock(side_effect=record_error()))
+            self.assertEqual(opened.call_count, 1)
+        self.assert_preserved()
+
+    def test_retry_rejects_downgrade_and_invalid_payload(self):
+        insecure = BytesIO(zipped(csv_data()))
+        insecure.url = 'http://example.com/downgrade'
+        for second, error in ((insecure, OSError), (BytesIO(b'broken'), BadZipFile)):
+            with self.subTest(error=error), self.assertLogs(level='WARNING'), \
+                    patch('bmgeoip.interface.GeoIpSource.urlopen',
+                          side_effect=[FailedRead(record_error()), second]) as opened:
+                with self.assertRaises(error):
+                    GeoIpSource().download(4, self.destination)
+                self.assertEqual(opened.call_count, 2)
                 self.assert_preserved()
 
     def test_interrupted_transfer_preserves_existing_dataset(self):
