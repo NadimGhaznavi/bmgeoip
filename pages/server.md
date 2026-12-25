@@ -1,10 +1,16 @@
 ---
-title: BMGeoIP Server Setup
-author_profile: true
-layout: single
+title: Set up a standalone server
+lang: en
+locale: en-US
+language_name: English
+translation_key: bmgeoip-server
+permalink: /pages/server/
 ---
 
-[Documentation index]({{ site.baseurl }}{% link index.md %})
+Use a single host to download datasets, schedule updates and serve lookups.
+For separate refresh hosts and read-only pods, see the [K3s guide]({{ site.baseurl }}{% link pages/container.md %}).
+
+[Install](#installation) · [Connect](#access) · [Configure](#configuration-and-cmdb) · [Upgrade or uninstall](#maintenance)
 
 ## Installation
 
@@ -109,3 +115,7 @@ Check service status and logs:
 - [API reference]({{ site.baseurl }}{% link pages/api.md %})
 - [IP address lookup]({{ site.baseurl }}{% link pages/ip-address-lookup.md %})
 - [Development guide]({{ site.baseurl }}{% link pages/development.md %})
+
+---
+
+[Documentation index]({{ '/' | relative_url }})

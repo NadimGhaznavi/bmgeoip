@@ -1,9 +1,11 @@
-```markdown
 ---
-title: Coding Guidelines
+title: Coding guidelines
+lang: en
+locale: en-US
+language_name: English
+translation_key: bmgeoip-coding-guidelines
+permalink: /pages/coding-guidelines/
 ---
-
-[Documentation index]({{ site.baseurl }}{% link index.md %})
 
 These are BMGeoIP's development standards. MUST identifies a requirement;
 SHOULD identifies a default whose exceptions need a concrete reason.
@@ -149,4 +151,7 @@ Keep entries focused on user-visible outcomes.
 Release tooling MUST update `DBMGeoIP.VERSION` and assign the changelog version
 and timestamp. Verify project paths and release messages before running
 `scripts/new-release.sh`.
-```
+
+---
+
+[Documentation index]({{ '/' | relative_url }})
