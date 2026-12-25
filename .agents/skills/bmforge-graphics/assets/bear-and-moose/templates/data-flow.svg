@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1536 1024" xml:lang="en">
+  <title>ZeroMQ data flow</title>
+  <desc>A client sends one JSON frame to the REP worker over TCP or local IPC. Only a valid envelope reaches the application handler. The worker sends one reply with the result or a structured error.</desc>
+  <rect class="group" x="504" y="196" width="984" height="583" rx="34"/>
+  <text x="546" y="260">Application server</text>
+  <text class="note" x="1442" y="260" text-anchor="end">TCP or local IPC</text>
+  <path class="divider" d="M520 295H1472"/>
+  <g text-anchor="middle">
+    <rect class="external" x="46" y="362" width="288" height="236" rx="25"/>
+    <use xlink:href="#code" x="151" y="391" width="78" height="78"/>
+    <text x="190" y="520">Client</text>
+    <text class="note" x="190" y="563">REQ socket</text>
+    <rect class="internal" x="584" y="362" width="330" height="236" rx="25"/>
+    <use xlink:href="#message" x="710" y="391" width="78" height="78"/>
+    <text x="749" y="520">ZMQServer</text>
+    <text class="note" x="749" y="563">Validate ZMQMsg</text>
+    <rect class="internal" x="1130" y="362" width="302" height="236" rx="25"/>
+    <use xlink:href="#server" x="1242" y="391" width="78" height="78"/>
+    <text x="1281" y="520">Handler</text>
+    <text class="note" x="1281" y="563">Run operation</text>
+    <path class="link" d="M340 444H575"/>
+    <text class="label" x="421" y="422">JSON</text>
+    <path class="link" d="M920 444H1121"/>
+    <text class="label" x="1022" y="422">Valid request</text>
+    <path class="return" d="M1124 547H923"/>
+    <text class="label" x="1022" y="525">Result</text>
+    <path class="return" d="M578 547H343"/>
+    <text class="label" x="421" y="525">REP</text>
+  </g>
+  <text class="accent" x="584" y="686">Invalid envelope</text>
+  <text class="label" x="584" y="730">Return a structured error and skip the handler.</text>
+</svg>

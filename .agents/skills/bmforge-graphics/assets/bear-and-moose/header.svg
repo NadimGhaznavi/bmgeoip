@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1536" height="1024" viewBox="0 0 1536 1024" role="img" aria-labelledby="title desc">
+  <title id="title"/>
+  <desc id="desc"/>
+  <metadata>BMFORGE_COMPONENT {"id":"bmforge.graphics","spec_version":"0.1.0"} • bear-and-moose</metadata>
+  <defs>
+    <linearGradient id="panel" x2="0" y2="1">
+      <stop stop-color="#171A21"/>
+      <stop offset="1" stop-color="#101319"/>
+    </linearGradient>
+    <linearGradient id="edge" x2="1" y2="1">
+      <stop stop-color="#FFAA32"/>
+      <stop offset=".55" stop-color="#FF8000"/>
+    </linearGradient>
+    <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="22" markerHeight="20" refX="20" refY="10" orient="auto">
+      <path d="M0 0 21 10 0 20 4 10Z" fill="#F5F5F5"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: "DejaVu Sans", Arial, sans-serif; fill: #F5F5F5; font-size: 32px; font-weight: 700 }
+    .project { font-size: 72px }
+    .view { font-size: 40px; font-weight: 400; fill: #B5B5B8 }
+    .note { font-size: 26px; fill: #B5B5B8; font-weight: 400 }
+    .label { font-size: 26px; font-weight: 400 }
+    .accent { fill: #FFAA32; font-size: 26px }
+    .group { fill: #101319; stroke: #FF8000; stroke-width: 5 }
+    .internal, .external { fill: url(#panel); stroke: url(#edge); stroke-width: 5 }
+    .external { stroke: #686B70 }
+    .link, .return { stroke: #F5F5F5; stroke-width: 4; fill: none; stroke-linejoin: round; marker-end: url(#arrow) }
+    .return { stroke-dasharray: 12 8 }
+    .divider { stroke: #686B70; stroke-width: 3; stroke-dasharray: 10 9; fill: none }
+  </style>
+  <rect width="1536" height="1024" fill="#0B0E14"/>
+  <image id="landscape" width="1536" height="1024" xlink:href="background.png" aria-hidden="true"/>
+  <g id="header">
+    <image id="logo" x="36" y="21" width="124" height="124" preserveAspectRatio="xMidYMid meet"/>
+    <path stroke="#FF8000" stroke-width="6" d="M187 24V141"/>
+    <text class="project" x="216" y="81"/>
+    <text class="view" x="218" y="136"/>
+  </g>
+</svg>

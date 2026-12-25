@@ -1,5 +1,5 @@
 # BMGeoIP
 
-Project information is on [https://bmgeoip.osoyalce.com](https://bmgeoip.osoyalce.com).
+Look up IPv4 and IPv6 addresses in a local MariaDB database from a browser or over HTTP and ZeroMQ.
 
-If you like this project, please give it a star (top right corner)! :)
+[Project website and documentation](https://bmgeoip.osoyalce.com/)

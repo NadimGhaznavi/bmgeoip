@@ -1,9 +1,11 @@
-````markdown
 ---
-title: BMGeoIP Development
+title: Development setup
+lang: en
+locale: en-US
+language_name: English
+translation_key: bmgeoip-development
+permalink: /pages/development/
 ---
-
-[Documentation index]({{ site.baseurl }}{% link index.md %})
 
 Use a separate development MariaDB database and settings file.
 
@@ -18,4 +20,8 @@ python3 -m venv .venv
 
 MariaDB tests require `BMGEOIP_TEST_DATABASE_ENV`; otherwise they are skipped.
 
-[Coding guidelines]({{ site.baseurl }}{% link pages/coding-guidelines.md %}) · [Server setup]({
+[Coding guidelines]({{ site.baseurl }}{% link pages/coding-guidelines.md %}) · [Server setup]({{ site.baseurl }}{% link pages/server.md %})
+
+---
+
+[Documentation index]({{ '/' | relative_url }})

@@ -1,12 +1,15 @@
 ---
-title: Gallery
-author_profile: true
-layout: single
+title: Web interface gallery
+lang: en
+locale: en-US
+language_name: English
+translation_key: bmgeoip-gallery
+permalink: /pages/gallery/
 ---
 
-[Documentation index]({{ site.baseurl }}{% link index.md %})
+Select any screenshot to open it at full size. These views show the standalone server.
 
-Screenshots of the BMGeoIP web interface. Select an image to view it at full size.
+[Lookup results](#ip-address-lookup) · [Dataset status](#dataset-status) · [Download schedule](#csv-download-schedule) · [Status messages](#status-messages)
 
 ## Web interface
 
@@ -49,3 +52,7 @@ Search an address and inspect its matching GeoIP record as JSON.
 Timestamped messages from dataset imports and refreshes.
 
 [![Status Messages table showing dataset import and readiness messages]({{ '/pages/images/status-messages.png' | relative_url }})]({{ '/pages/images/status-messages.png' | relative_url }})
+
+---
+
+[Documentation index]({{ '/' | relative_url }})

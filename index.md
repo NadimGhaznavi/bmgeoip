@@ -1,33 +1,43 @@
 ---
-title: Local GeoIP Service
-author_profile: true
+title: BMGeoIP
 layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: bmgeoip-home
+permalink: /
 ---
 
-![Logo](/pages/images/bmgeoip.png)
+**Look up IPv4 and IPv6 addresses on your own network.**
+BMGeoIP downloads public data from [ipapi.is](https://ipapi.is/) on a schedule.
+Your browser and applications query the local MariaDB copy.
 
-The **Bear & Moose GeoIP Project** provides an *easy-to-use* GeoIP service for your applications and for interactive lookups.
+[Set up a server]({{ site.baseurl }}{% link pages/server.md %}){: .btn}
+[Look up an IP]({{ site.baseurl }}{% link pages/ip-address-lookup.md %}){: .btn}
+[API reference]({{ site.baseurl }}{% link pages/api.md %}){: .btn}
 
-- BmGeoIP has simple `install.sh`, `upgrade.sh`, and `uninstall.sh` scripts.
-- Downloads public geolocation data from [ipapi.is](https://ipapi.is/) on a configurable schedule.
-- Stores records in an optimized MariaDB database.
-- Provides a [web interface](/pages/images/web-interface.png) for interactive IP lookups at [https://localhost:54300](https://localhost:54300) and for configuring the download schedule.
-- Accepts application lookup requests through **ZeroMQ** and **HTTP**.
+## Try a lookup
 
----
+Once the server has imported the data, run this command on the same machine.
 
-## Web Interface Gallery
+```sh
+server=http://localhost:54300
+curl "$server/api/lookup?ip=8.8.8.8"
+```
 
-- [Gallery]({{ site.baseurl }}{% link pages/gallery.md %})
+The JSON response lists every matching IP range. An empty `results` array means
+the lookup succeeded but no range matched. See the
+[web interface gallery]({{ site.baseurl }}{% link pages/gallery.md %}) for a browser example.
 
----
+## Run the service
 
-## Project Documents
+- [Run a standalone server]({{ site.baseurl }}{% link pages/server.md %}) to handle lookups and scheduled downloads on one host.
+- [Deploy on K3s]({{ site.baseurl }}{% link pages/container.md %}) to separate read-only lookup pods from the two hosts that refresh the shared Galera database.
 
-- [Active/passive refresh and K3s lookups]({{ site.baseurl }}{% link pages/container.md %})
-- [Server setup]({{ site.baseurl }}{% link pages/server.md %})
-- [IP address lookup]({{ site.baseurl }}{% link pages/ip-address-lookup.md %})
-- [BMGeoIP API]({{ site.baseurl }}{% link pages/api.md %})
-- [Development]({{ site.baseurl }}{% link pages/development.md %})
-- [GeoIP CSV retrieval (phase 1)]({{ site.baseurl }}{% link pages/geoip-source.md %})
-- [Coding guidelines]({{ site.baseurl }}{% link pages/coding-guidelines.md %})
+## Develop with BMGeoIP
+
+[How lookups work]({{ site.baseurl }}{% link pages/api.md %}#how-lookups-work) ·
+[Download the CSV files]({{ site.baseurl }}{% link pages/geoip-source.md %}) ·
+[Development setup]({{ site.baseurl }}{% link pages/development.md %}) ·
+[Coding guidelines]({{ site.baseurl }}{% link pages/coding-guidelines.md %}) ·
+[Changelog]({{ site.baseurl }}{% link CHANGELOG.md %})

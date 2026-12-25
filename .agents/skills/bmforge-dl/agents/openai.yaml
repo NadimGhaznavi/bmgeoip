@@ -1,0 +1,4 @@
+interface:
+  display_name: "BMForge DevLog"
+  short_description: "Track and close tasks, prepare commits and publish with dl"
+  default_prompt: "Use $bmforge-dl to track and close this task. For an explicit dl publish request, make the required in-scope commits and pushes."

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1024" xml:lang="en">
+  <title>ZeroMQ request sequence</title>
+  <desc>For a valid request the client sends REQ. The worker validates the envelope and dispatches to the handler. The handler returns its result and the worker sends one correlated REP to the client.</desc>
+  <g text-anchor="middle">
+    <rect class="external" x="55" y="206" width="328" height="94" rx="20"/>
+    <text x="219" y="264">Client</text>
+    <rect class="internal" x="604" y="206" width="328" height="94" rx="20"/>
+    <text x="768" y="264">ZMQServer</text>
+    <rect class="internal" x="1153" y="206" width="328" height="94" rx="20"/>
+    <text x="1317" y="264">Handler</text>
+    <path class="divider" d="M219 303V793M768 303V793M1317 303V793"/>
+    <text class="label" x="494" y="376">REQ · one JSON frame</text>
+    <path class="link" d="M220 400H763"/>
+    <text class="label" x="1042" y="489">Dispatch valid request</text>
+    <path class="link" d="M770 513H1312"/>
+    <text class="label" x="1042" y="602">Operation result</text>
+    <path class="return" d="M1315 626H773"/>
+    <text class="label" x="494" y="715">REP · correlated reply</text>
+    <path class="return" d="M766 739H224"/>
+  </g>
+</svg>

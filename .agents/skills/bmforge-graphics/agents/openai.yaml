@@ -1,0 +1,4 @@
+interface:
+  display_name: "BMForge Graphics"
+  short_description: "Compose Bear & Moose diagrams with editable SVG"
+  default_prompt: "Use $bmforge-graphics to map this project’s architecture and verify the diagram against its source."
