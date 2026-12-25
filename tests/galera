@@ -1,0 +1,91 @@
+#!/bin/bash
+# Disposable three-member fixture. Requires Linux user namespaces, MariaDB,
+# Galera, rsync and the project venv. No access to the host network.
+cd "$(dirname "$0")/.." || exit 1
+set -euo pipefail
+export PATH=/usr/sbin:/usr/bin:$PATH
+unshare --user --map-root-user --net --pid --fork --kill-child --mount-proc bash -ec 'ip link set lo up; exec unshare --user --map-user="$1" --map-group="$2" bash -se' geo "$(id -u)" "$(id -g)" <<'CLUSTER'
+set -euo pipefail
+umask 077
+root=$(mktemp -d /dev/shm/geo.XXXXXXXX)
+echo "$root"
+printf '[sst]\nssl-mode=DISABLED\n' > "$root/test.cnf"
+openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=localtest' \
+  -addext 'subjectAltName=IP:127.0.0.1,IP:127.0.0.3' -keyout "$root/key" -out "$root/cert" 2>"$root/openssl"
+pids=()
+finish(){
+for pid in "${pids[@]}";do kill "$pid" 2>/dev/null || :; done
+wait
+python3 -B -c 'from pathlib import Path;import shutil,sys; d=Path(sys.argv[1]);assert d.parent==Path("/dev/shm") and d.name.startswith("geo.");shutil.rmtree(d)' "$root"
+}
+trap finish EXIT
+for n in 1 2 3;do
+d=$root/n$n
+mkdir "$d"
+mariadb-install-db --no-defaults --datadir="$d/data" --auth-root-authentication-method=normal --skip-test-db > "$d/init" 2>&1
+args=(--wsrep-cluster-address=gcomm://127.0.0.1:4567)
+if [ "$n" = 1 ];then args=(--wsrep-cluster-address=gcomm:// --wsrep-new-cluster);fi
+/usr/sbin/mariadbd --defaults-file="$root/test.cnf" --datadir="$d/data" --socket="$d/db.sock" --pid-file="$d/pid" --port=3306 --bind-address="127.0.0.$n" --ssl-key="$root/key" --ssl-cert="$root/cert" --server-id=$n --binlog-format=ROW --innodb-autoinc-lock-mode=2 --innodb-buffer-pool-size=32M --wsrep-on=ON --wsrep-provider=/usr/lib/galera/libgalera_smm.so --wsrep-provider-options="gmcast.listen_addr=tcp://127.0.0.$n:4567;ist.recv_addr=127.0.0.$n:4568;gcache.size=8M" --wsrep-cluster-name=bmgeoip-private --wsrep-node-name="geo$n" --wsrep-node-address="127.0.0.$n:4567" --wsrep-sst-method=rsync --wsrep-sst-receive-address="127.0.0.$n:4444" "${args[@]}" >"$d/log" 2>&1 &
+pids+=("$!")
+for i in $(seq 1 100); do
+if mariadb --no-defaults -uroot --socket="$d/db.sock" -N -e "SHOW STATUS LIKE 'wsrep_ready'" 2>/dev/null | grep -q ON;then break; fi
+kill -0 "$!" 2>/dev/null || break
+sleep 0.4
+done
+mariadb --no-defaults -uroot --socket="$d/db.sock" -N -e "SHOW STATUS WHERE Variable_name IN ('wsrep_cluster_size','wsrep_local_state_comment','wsrep_ready')" || { grep -Eh "ERROR|WSREP_SST:|rsync:|failed" "$root"/n*/log | grep -v "MAC address" | cut -c1-162 | tail -17;exit 1; }
+printf 'DB_HOST=localhost\nDB_PORT=3306\nDB_USER=root\nDB_PASSWORD=\nDB_SOCKET=%s/db.sock\nDB_NAME=geo\n' "$d" > "$d/db.env"
+done
+export BMGEOIP_TEST_DATABASE_ENV="$root/n1/db.env"
+mariadb --no-defaults -uroot --socket="$root/n1/db.sock" -e "CREATE DATABASE geo DEFAULT CHARSET utf8mb4 COLLATE utf8mb4_unicode_ci"
+mariadb --no-defaults -uroot --socket="$root/n1/db.sock" geo < deploy/galera.sql
+export BMGEOIP_TEST_PEER_ENV="$root/n2/db.env"
+mariadb --no-defaults -uroot --socket="$root/n1/db.sock" geo <<'SQL'
+CREATE USER 'writer'@'127.0.0.%' REQUIRE SSL;
+GRANT SELECT, UPDATE ON geo.GeoIpRefresh TO 'writer'@'127.0.0.%';
+GRANT SELECT, INSERT, DELETE ON geo.GeoIpRows TO 'writer'@'127.0.0.%';
+GRANT SELECT, INSERT, UPDATE ON geo.GeoIpImport TO 'writer'@'127.0.0.%';
+CREATE USER 'reader'@'127.0.0.1' REQUIRE SSL;
+GRANT SELECT ON geo.GeoIp TO 'reader'@'127.0.0.1';
+GRANT SELECT ON geo.GeoIpImport TO 'reader'@'127.0.0.1';
+SQL
+printf 'DB_HOST=127.0.0.1\nDB_PORT=3306\nDB_USER=reader\nDB_PASSWORD=\nDB_CA=%s/cert\nDB_NAME=geo\n' "$root" > "$root/reader"
+sed -e 's/DB_HOST=127.0.0.1/DB_HOST=127.0.0.3/' -e 's/DB_USER=reader/DB_USER=writer/' "$root/reader" > "$root/writer"
+PYTHONPATH=tests .venv/bin/python -B - "$root" <<'PY'
+import sys
+from pathlib import Path
+from test_shared_refresh import DbMgr, RefreshDb, refresh, Source, GeoIpLookup, ZONE, pymysql
+root = Path(sys.argv[1])
+writer = DbMgr(root / 'writer', cluster=True)
+try:
+    writer.require_primary()
+    assert writer.query("SHOW STATUS LIKE 'Ssl_version'")[0]['Value'] == 'TLSv1.3'
+    assert writer.query('SELECT @@server_id AS member')[0]['member'] == 3
+    assert refresh(RefreshDb(writer), Source(), 'third', root, ZONE)
+    writer.execute('UPDATE GeoIpRefresh SET completed_slot=NULL WHERE singleton=1')
+    changed = Source()
+    changed.countries[6] = 'Replacement'
+    assert refresh(RefreshDb(writer), changed, 'third', root, ZONE)
+    assert writer.query('SELECT COUNT(*) AS n FROM GeoIpRows')[0]['n'] == 2
+finally:
+    writer.close()
+reader = DbMgr(root / 'reader', cluster=True)
+try:
+    assert reader.query("SHOW STATUS LIKE 'Ssl_version'")[0]['Value'] == 'TLSv1.3'
+    for sql in ('SELECT * FROM GeoIpRows', 'UPDATE GeoIpRefresh SET heartbeat=0'):
+        try:
+            reader.execute(sql)
+        except pymysql.MySQLError as error:
+            assert error.args[0] == 1142, error
+        else:
+            raise AssertionError(sql)
+finally:
+    reader.close()
+lookup = GeoIpLookup(root / 'reader', cluster=True)
+assert len(lookup.status()['families']) == 2
+assert lookup.lookup('8.8.8.8')['results'][0]['country'] == 'Canada'
+assert lookup.lookup('2606:4700::1')['results'][0]['country'] == 'Replacement'
+print('Third-member publication and replacement, TLS and reader/writer grants passed')
+PY
+.venv/bin/python -B -m unittest discover -s tests -q >"$root/check" 2>&1 || { tail -20 "$root/check";exit 1; }
+tail -5 "$root/check"
+CLUSTER

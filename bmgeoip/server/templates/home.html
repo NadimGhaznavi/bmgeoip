@@ -6,9 +6,9 @@
   <title>Bear &amp; Moose GeoIP · GeoIP</title>
   <link rel="icon" href="/pages/images/bmgeoip.png" type="image/png">
   <link rel="stylesheet" href="/static/style.css">
-  <script defer src="/static/downloads.js"></script>
+  {% if not lookup_only %}<script defer src="/static/downloads.js"></script>{% endif %}
   <script defer src="/static/lookup.js"></script>
-  <script defer src="/static/status_messages.js"></script>
+  {% if not lookup_only %}<script defer src="/static/status_messages.js"></script>{% endif %}
 </head>
 <body>
   <header>
@@ -26,7 +26,7 @@
     <p>Version {{ version }}</p>
   </header>
   <main id="downloads">
-    <section class="panel" aria-labelledby="data-heading">
+    {% if not lookup_only %}<section class="panel" aria-labelledby="data-heading">
       <h2 id="data-heading">Dataset Status</h2>
       <progress id="data-progress" aria-label="Dataset progress"></progress>
       <p id="data-status" role="status">Checking dataset progress…</p>
@@ -69,7 +69,7 @@
       </div>
       <p class="muted">Reload this page to refresh file status.</p>
     </section>
-    <section class="panel" aria-labelledby="lookup-heading">
+    {% endif %}<section class="panel" aria-labelledby="lookup-heading">
       <h2 id="lookup-heading">IP Address Lookup</h2>
       <form id="ip-lookup" action="/api/lookup" method="get">
         <label for="lookup-ip">IP address</label>
@@ -87,7 +87,7 @@
       </section>
     </section>
   </main>
-  <section class="panel status-messages" aria-labelledby="status-messages-title">
+  {% if not lookup_only %}<section class="panel status-messages" aria-labelledby="status-messages-title">
     <h2 id="status-messages-title">Status Messages</h2>
     <div id="status-messages" role="log" aria-live="polite" aria-relevant="additions" aria-label="Status Messages" tabindex="0">
       <table class="status-messages-table" aria-label="Status Messages">
@@ -97,5 +97,5 @@
     </div>
     <noscript>Enable JavaScript to see live messages, or open <a href="/status-messages">status history</a>.</noscript>
   </section>
-</body>
+{% endif %}</body>
 </html>

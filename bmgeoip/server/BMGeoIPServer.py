@@ -25,6 +25,7 @@ class BMGeoIPServer(ThreadingHTTPServer):
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--lookup-only", action="store_true", help="Read the published Galera dataset without running native jobs.")
     parser.add_argument("--host")
     parser.add_argument("--port", type=int)
     parser.add_argument("--zmq-endpoint")
@@ -53,29 +54,34 @@ def main() -> None:
         raise KeyboardInterrupt
 
     previous = signal.signal(signal.SIGTERM, stop)
+    lookup = GeoIpLookup(args.database_env, cluster=args.lookup_only)
     try:
         with BMGeoIPServer((args.host, args.port), BMGeoIPHandler) as server, ZMQServer(
-                args.zmq_endpoint, LookupHandler(GeoIpLookup(args.database_env))) as worker:
+                args.zmq_endpoint, LookupHandler(lookup)) as worker:
             server.lookup_worker = worker
-            server.data_loader = DataLoader(
-                DownloadSchedule(args.state_dir / 'download-schedule.json', args.state_dir / 'data'),
-                args.database_env, args.state_dir / 'data-status.json')
-            messages = server.data_loader.status_messages
-            messages.append(f'BMGeoIP {DBMGeoIP.VERSION} starting.')
-            try:
-                schedule = server.data_loader.schedule.read()
-            except (OSError, ValueError):
-                logging.exception('Could not read CSV download schedule at startup')
-                messages.append('CSV download schedule unavailable. Check the service log.')
-            else:
-                messages.append(f"CSV download schedule: {'enabled' if schedule['enabled'] else 'disabled'}; {schedule['expression']}.")
-            messages.append(f'HTTP listener ready on {args.host}:{server.server_port}.')
-            messages.append(f'ZMQ lookup listener ready on {worker.endpoint}.')
-            server.data_loader.start()
+            server.lookup = lookup
+            server.lookup_only = args.lookup_only
+            if not args.lookup_only:
+                server.data_loader = DataLoader(
+                    DownloadSchedule(args.state_dir / 'download-schedule.json', args.state_dir / 'data'),
+                    args.database_env, args.state_dir / 'data-status.json')
+                messages = server.data_loader.status_messages
+                messages.append(f'BMGeoIP {DBMGeoIP.VERSION} starting.')
+                try:
+                    schedule = server.data_loader.schedule.read()
+                except (OSError, ValueError):
+                    logging.exception('Could not read CSV download schedule at startup')
+                    messages.append('CSV download schedule unavailable. Check the service log.')
+                else:
+                    messages.append(f"CSV download schedule: {'enabled' if schedule['enabled'] else 'disabled'}; {schedule['expression']}.")
+                messages.append(f'HTTP listener ready on {args.host}:{server.server_port}.')
+                messages.append(f'ZMQ lookup listener ready on {worker.endpoint}.')
+                server.data_loader.start()
             print(f"BMGeoIP: http://{args.host}:{server.server_port}/", flush=True)
             try:
                 server.serve_forever()
             except KeyboardInterrupt:
-                messages.append('HTTP server stopping.')
+                if not args.lookup_only:
+                    messages.append('HTTP server stopping.')
     finally:
         signal.signal(signal.SIGTERM, previous)

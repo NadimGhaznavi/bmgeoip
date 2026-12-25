@@ -24,6 +24,7 @@ The **Bear & Moose GeoIP Project** provides an *easy-to-use* GeoIP service for y
 
 ## Project Documents
 
+- [Active/passive refresh and K3s lookups]({{ site.baseurl }}{% link pages/container.md %})
 - [Server setup]({{ site.baseurl }}{% link pages/server.md %})
 - [IP address lookup]({{ site.baseurl }}{% link pages/ip-address-lookup.md %})
 - [BMGeoIP API]({{ site.baseurl }}{% link pages/api.md %})

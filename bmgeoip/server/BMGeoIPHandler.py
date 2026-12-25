@@ -39,6 +39,9 @@ class BMGeoIPHandler(BaseHTTPRequestHandler):
         if urlsplit(self.path).path != '/api/download-schedule':
             self.respond(404, b'{"error":"Not found."}', 'application/json')
             return
+        if getattr(self.server, 'lookup_only', False):
+            self.respond(405, b'{"error":"Refresh is managed by the native hosts."}', 'application/json')
+            return
         origin = self.headers.get('Origin')
         if origin and (urlsplit(origin).scheme not in ('http', 'https')
                        or urlsplit(origin).netloc != self.headers.get('Host')):
@@ -69,11 +72,27 @@ class BMGeoIPHandler(BaseHTTPRequestHandler):
 
     def serve(self) -> None:
         path = urlsplit(self.path).path
-        if path == "/":
+        lookup_only = getattr(self.server, 'lookup_only', False)
+        if lookup_only and path in ('/ready', '/api/data-status'):
+            try:
+                status = self.server.lookup.status()
+            except (LookupError, OSError, ValueError, pymysql.MySQLError):
+                logging.exception('Published GeoIP data unavailable')
+                self.respond(503, b'{"status":"unavailable"}', 'application/json')
+                return
+            if path == '/ready':
+                status = {"status": "ready", "service": "bmgeoip-server"}
+            self.respond(200, json.dumps(status).encode(), 'application/json')
+        elif lookup_only and path == '/status-messages':
+            self.respond(200, b'[]', 'application/json')
+        elif lookup_only and path == '/':
+            body = TEMPLATES.get_template("home.html").render(version=DBMGeoIP.VERSION, lookup_only=True)
+            self.respond(200, body.encode('utf-8'), 'text/html; charset=utf-8')
+        elif path == "/":
             try:
                 downloads = self.downloads()
                 body = TEMPLATES.get_template("home.html").render(
-                    version=DBMGeoIP.VERSION, schedule=downloads.read(), files=downloads.files())
+                    version=DBMGeoIP.VERSION, lookup_only=False, schedule=downloads.read(), files=downloads.files())
             except (OSError, ValueError):
                 logging.exception('Could not load download settings')
                 self.respond(503, b'{"error":"Download settings are unavailable. Check the service log."}', 'application/json')
@@ -93,7 +112,9 @@ class BMGeoIPHandler(BaseHTTPRequestHandler):
                 if set(query) != {'ip'} or len(query['ip']) != 1:
                     raise ValueError('Provide one ip query parameter.')
                 loader = getattr(self.server, 'data_loader', None)
-                lookup = GeoIpLookup(loader.database) if loader is not None else GeoIpLookup()
+                lookup = getattr(self.server, 'lookup', None)
+                if lookup is None:
+                    lookup = GeoIpLookup(loader.database) if loader is not None else GeoIpLookup()
                 values = lookup.lookup(query['ip'][0])
             except ValueError as error:
                 self.respond(400, json.dumps({'error': str(error)}).encode(), 'application/json')
