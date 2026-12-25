@@ -6,6 +6,8 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-25 @ 11:23
+
 ### Summary
 
 A transient TLS record error can now recover during the current refresh
