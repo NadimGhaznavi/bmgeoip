@@ -9,6 +9,8 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-25 @ 12:15
+
 ### Summary
 
 The Bear & Moose documentation site now links directly to server setup,
