@@ -1,0 +1,103 @@
+#!/bin/bash
+# Native refresh role only. Never modify the existing bmgeoip-server service.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+base=/opt/prod/bmgeoip-refresh
+units=/etc/systemd/system
+credentials=/etc/bmgeoip-refresh/database.env
+timer=bmgeoip-refresh.timer
+service=bmgeoip-refresh.service
+case ${1:-} in
+    install|upgrade|uninstall) action=$1 ;;
+    *) echo 'Usage: scripts/refresh-host install|upgrade|uninstall [--check]' >&2; exit 2 ;;
+esac
+[[ $# == 1 || ( $# == 2 && $2 == --check ) ]] || exit 2
+[[ $EUID == 0 && ! -L $base && ! -L $units ]] || exit 1
+if [[ ${2:-} != --check ]]; then
+    exec 9>/run/lock/bmgeoip-refresh-install.lock
+    flock -n 9
+fi
+for unit in "$timer" "$service"; do
+    [[ ! -L $units/$unit ]]
+done
+if [[ $action == install ]]; then
+    [[ ! -e $base && ! -e $units/$timer && ! -e $units/$service ]]
+else
+    [[ -d $base && ! -L $base/.deployment-version && -s $base/.deployment-version ]]
+    [[ $(stat -c '%u:%a' "$base") == 0:755 ]]
+    for unit in "$timer" "$service"; do
+        cmp "$base/current/systemd/$unit" "$units/$unit"
+    done
+fi
+if [[ $action != uninstall ]]; then
+    [[ -f $credentials && ! -L $credentials && $(stat -c '%u:%a' "$credentials") == 0:600 ]]
+    python3 -IB -c 'import sys, venv, ensurepip; assert sys.version_info >= (3, 11)'
+    version=$(python3 -B -c 'from bmgeoip.constants.DBMGeoIP import DBMGeoIP; print(DBMGeoIP.VERSION)')
+    [[ $version =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]]
+    [[ ! -e $base/$version && ! -L $base/$version ]]
+fi
+if [[ ${2:-} == --check ]]; then echo "Refresh $action preflight passed"; exit 0; fi
+previous=
+if [[ $action != install ]]; then
+    previous=$(readlink "$base/current")
+    [[ $previous =~ ^[0-9]+[.][0-9]+[.][0-9]+$ && $previous == "$(cat "$base/.deployment-version")" ]]
+    systemctl stop "$timer"
+    if ! state=$(systemctl show -p ActiveState --value "$service") || [[ $state != inactive && $state != failed ]]; then
+        systemctl start "$timer"
+        echo 'Wait for the local refresh to finish.' >&2
+        exit 1
+    fi
+fi
+if [[ $action == uninstall ]]; then
+    systemctl disable "$timer"
+    rm -- "$units/$timer" "$units/$service"
+    systemctl daemon-reload
+    mv -T "$base" "$base.retired.$(date -u +%Y%m%d%H%M%S)"
+    exit
+fi
+
+activate() {
+    ln -s "$1" "$base/.next"
+    mv -Tf "$base/.next" "$base/current"
+    install -m 0644 "$base/$1/systemd/"{"$timer","$service"} "$units/"
+    systemctl daemon-reload
+    systemctl enable --now "$timer"
+    systemctl is-active --quiet "$timer"
+    printf '%s\n' "$1" > "$base/.deployment-version"
+}
+rollback() {
+    trap - EXIT
+    echo "Failed to install refresh $version. Restoring prior state." >&2
+    if [[ -n $previous ]]; then
+        if [[ $(readlink "$base/current") == "$version" ]]; then
+            systemctl stop "$timer"
+            activate "$previous"
+        else
+            systemctl start "$timer"
+        fi
+        if [[ -d $dest ]]; then mv -T "$dest" "$dest.failed.$$"; fi
+    elif [[ -d $base ]]; then
+        if [[ -L $base/current ]]; then
+            systemctl disable --now "$timer" || echo "Check timer state." >&2
+            rm -f -- "$units/$timer" "$units/$service"
+            systemctl daemon-reload
+        fi
+        mv -T "$base" "$base.failed.$$"
+    fi
+    exit 1
+}
+dest=$base/$version
+trap rollback EXIT
+umask 022
+install -d -m 0755 "$base" "$base/$version" "$base/$version/systemd"
+python3 -m venv "$dest/.venv"
+"$dest/.venv/bin/python" -m pip install --only-binary=:all: --require-hashes -r deploy/refresh-requirements.txt
+"$dest/.venv/bin/python" -m pip check
+for src in bmgeoip-refresh.py bmgeoip/{,activity/,interface/,constants/}__init__.py \
+    bmgeoip/activity/Refresh.py bmgeoip/interface/{DatabaseEnvironment,DbMgr,GeoIpDb,GeoIpSource,RefreshDb}.py \
+    bmgeoip/constants/{DGeoIp,DBMGeoIP}.py systemd/{"$timer","$service"}; do
+    install -D -m 0644 "$src" "$dest/$src"
+done
+"$dest/.venv/bin/python" -B "$dest/bmgeoip-refresh.py" --help >/dev/null
+activate "$version"
+trap - EXIT

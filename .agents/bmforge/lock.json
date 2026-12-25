@@ -1,0 +1,15 @@
+{
+  "branch": "main",
+  "manager_sha256": "63654fd1936829f5f3d8a86d2ee3725f506584a34b1d3bec3e01894052f7e837",
+  "mode": "attached",
+  "repository": "/home/dan/.cache/bmforge-upstream",
+  "schema": 1,
+  "skills": {
+    "bmforge-containerization": {
+      "sha256": "d2c2977f13a9cae831cb928e3464e6a1b09f9c926f74b7e7bc3d1942fe9de22c",
+      "source_commit": "9ffb5cec0bc3d03b7829e0e2496d96a9dad68f55",
+      "spec_version": "0.9.0"
+    }
+  },
+  "source_commit": "9ffb5cec0bc3d03b7829e0e2496d96a9dad68f55"
+}

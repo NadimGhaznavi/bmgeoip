@@ -6,6 +6,29 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-25 @ 10:33
+
+### Summary
+
+BMGeoIP can serve lookups from K3s while two independently installed native
+refreshers share a single Galera dataset. If the active host stops, the
+other can finish the refresh without exposing partial data.
+
+### Added
+
+- Added a weekly active/passive refresh timer, expiring database lease,
+  bounded imports and atomic publication of IPv4 and IPv6.
+- Added a read-only HTTP and ZeroMQ image, database readiness checks,
+  private K3s workload template and managed publication tooling.
+- Pinned BMOps 0.3.4 guidance and declared the production database in bmops.json.
+- Added a native refresh installer, upgrade and removal checks, an
+  operator runbook and isolated three-member Galera acceptance tests.
+
+### Changed
+
+- Require PyMySQL 1.2 or newer and verify TLS 1.3 and database identity
+  for cluster TCP connections. The standalone server retains its local schedule.
+
 ## [1.4.1] - 2026-10-28 @ 04:57
 
 - Updated README.

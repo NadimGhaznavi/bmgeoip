@@ -1,4 +1,3 @@
-````markdown
 ---
 title: BMGeoIP API
 author_profile: true
@@ -51,10 +50,14 @@ Each matching record contains these fields, all strings:
 
 ## Other HTTP endpoints
 
+The [lookup container]({{ site.baseurl }}{% link pages/container.md %})
+reports the published dataset and leaves scheduling to the native refreshers.
+The standalone server provides these endpoints.
+
+
 - `POST /api/download-schedule`: `{"enabled":true,"expression":"0 3 * * 0"}`
 - `GET /status-messages`: recent activity
 - `GET /api/data-status`: dataset progress
 - `GET /health` and `/ready`: service checks
 
 [Server setup]({{ site.baseurl }}{% link pages/server.md %})
-````

@@ -1,0 +1,4 @@
+interface:
+  display_name: "BMOps"
+  short_description: "Discover and request enterprise IT services from BMOps"
+  default_prompt: "Use $bmops to check the available services for this application."

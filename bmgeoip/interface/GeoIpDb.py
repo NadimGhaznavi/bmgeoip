@@ -10,6 +10,17 @@ from bmgeoip.interface.GeoIpSource import GeoIpSource
 
 class GeoIpDb:
     @staticmethod
+    def status(db):
+        rows = db.query('SELECT version, records, epoch FROM GeoIpImport WHERE records>0 ORDER BY version')
+        if [r['version'] for r in rows] != list(DGeoIp.VERSIONS):
+            raise LookupError('Both IP families must be available.')
+        for row in rows:
+            if not db.query('SELECT 1 FROM GeoIp WHERE epoch=%s AND ip_version=%s LIMIT 1',
+                            (row['epoch'], str(row['version']))):
+                raise LookupError('Missing active GeoIP data.')
+        return {'phase': 'ready', 'families': rows}
+
+    @staticmethod
     def lookup(db: DbMgr, address) -> list[dict[str, str]]:
         """Return every inclusive range match, including nested provider ranges."""
         if not db.query('SELECT records FROM GeoIpImport WHERE version = %s', (address.version,)):

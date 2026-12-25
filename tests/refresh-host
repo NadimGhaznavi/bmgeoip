@@ -1,0 +1,50 @@
+#!/bin/bash
+# Run as an ordinary user. Supply a local PyMySQL wheel directory as $1.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export PIP_NO_INDEX=1 PIP_FIND_LINKS="${1:?Specify the directory containing the pinned PyMySQL wheel}"
+unshare --user --map-root-user --net bash -se <<'FIXTURE'
+set -euo pipefail
+export work=$(mktemp -d)
+trap 'python3 -c "import os,shutil;shutil.rmtree(os.environ[\"work\"])"' EXIT
+mkdir "$work"/{scripts,systemd,units,bin}
+cp -r bmgeoip deploy bmgeoip-refresh.py "$work/"
+cp systemd/bmgeoip-refresh.* "$work/systemd/"
+sed -e "s|/opt/prod/bmgeoip-refresh|$work/role|g" \
+    -e "s|/etc/systemd/system|$work/units|g" \
+    -e "s|/etc/bmgeoip-refresh|$work|g" \
+    -e "s|/run/lock/|$work/|g" \
+    -e 's/\bsystemctl\b/fixture-systemctl/g' scripts/refresh-host > "$work/scripts/refresh-host"
+cd "$work"
+cat > bin/fixture-systemctl <<'STUB'
+#!/bin/bash
+echo "$*" >> "$work/events"
+case $1 in
+    show) echo "${LOCAL_STATE:-inactive}" ;;
+    is-active) [[ ! -f $work/break ]] || { mv "$work/break" "$work/broken"; exit 1; } ;;
+esac
+STUB
+chmod +x bin/fixture-systemctl scripts/refresh-host
+export PATH="$work/bin:$PATH"
+touch database.env
+chmod 0600 database.env
+scripts/refresh-host install --check
+[[ ! -e role ]]
+scripts/refresh-host install
+first=$(readlink role/current)
+test "$first" = "$(cat role/.deployment-version)"
+sed "s|/opt/prod/bmgeoip-refresh|$work/role|g" systemd/bmgeoip-refresh.service > units/bmgeoip-refresh.service
+systemd-analyze verify units/bmgeoip-refresh.{timer,service}
+cp systemd/bmgeoip-refresh.service units/
+sed -i "s|\"$first\"|\"99.99.99\"|" bmgeoip/constants/DBMGeoIP.py
+if LOCAL_STATE=activating scripts/refresh-host upgrade; then exit 1; fi
+[[ $(tail -1 events) == 'start bmgeoip-refresh.timer' ]]
+touch break
+if scripts/refresh-host upgrade; then exit 1; fi
+[[ -f broken && $(readlink role/current) == "$first" ]]
+scripts/refresh-host upgrade
+[[ $(readlink role/current) == 99.99.99 && -d role/$first ]]
+scripts/refresh-host uninstall
+[[ ! -e role && -f database.env && ! -e units/bmgeoip-refresh.timer ]]
+echo "Independent native install, busy refusal, rollback, upgrade and removal passed"
+FIXTURE

@@ -1,0 +1,94 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: bmgeoip
+  labels: {pod-security.kubernetes.io/enforce: restricted}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: lookup, namespace: bmgeoip}
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: mycount-prod}}
+          podSelector: {matchLabels: {app: collector}}
+      ports: [{protocol: TCP, port: 54300}]
+    - from:
+        - podSelector: {matchLabels: {bmgeoip-client: "true"}}
+      ports: [{protocol: TCP, port: 54300}, {protocol: TCP, port: 54301}]
+  egress:
+    - to:
+        - ipBlock: {cidr: 192.168.0.101/32}
+        - ipBlock: {cidr: 192.168.0.122/32}
+        - ipBlock: {cidr: 192.168.0.176/32}
+      ports: [{protocol: UDP, port: 53}, {protocol: TCP, port: 53}]
+    - to: [{ipBlock: {cidr: 192.168.0.50/32}}]
+      ports: [{protocol: TCP, port: 3306}]
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata: {name: lookup, namespace: bmgeoip}
+spec:
+  selector: {matchLabels: {app: bmgeoip}}
+  updateStrategy:
+    type: RollingUpdate
+    rollingUpdate: {maxUnavailable: 1}
+  template:
+    metadata:
+      labels: {app: bmgeoip}
+    spec:
+      automountServiceAccountToken: false
+      dnsPolicy: Default
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values: [wintermute, neuromancer]
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: lookup
+          image: registry.lab.osoyalce.com/bmgeoip@sha256:__DIGEST__
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          ports:
+            - {name: http, containerPort: 54300}
+            - {name: zmq, containerPort: 54301}
+          readinessProbe:
+            httpGet: {path: /ready, port: http}
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            timeoutSeconds: 3
+          volumeMounts:
+            - {name: reader, mountPath: /run/bmgeoip, readOnly: true}
+      volumes:
+        - name: reader
+          secret:
+            secretName: bmgeoip-reader
+            defaultMode: 288  # 0440
+            items:
+              - {key: database.env, path: database.env}
+              - {key: ca.pem, path: ca.pem}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: lookup, namespace: bmgeoip}
+spec:
+  type: ClusterIP
+  clusterIP: 10.43.0.53
+  selector: {app: bmgeoip}
+  ports:
+    - {name: http, port: 54300, targetPort: http}
+    - {name: zmq, port: 54301, targetPort: zmq}
