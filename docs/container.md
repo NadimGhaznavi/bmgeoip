@@ -60,6 +60,20 @@ for expiry. Verify one completed slot, both GeoIpImport counts and representativ
 lookups. A conflicting claim can lose at commit. A connection failure during
 commit requires checking the persisted slot before diagnosing a failed run.
 
+## HTTPS download failures
+
+Check `journalctl -u bmgeoip-refresh.service` for the IP family, attempt,
+bytes written and TLS error. The family identifies the archive. It does
+not identify the network path used to fetch it.
+
+During a response read, `RECORD_LAYER_FAILURE` or
+`DECRYPTION_FAILED_OR_BAD_RECORD_MAC` discards the partial file and allows
+one new HTTPS GET for that family. The replacement must pass the length,
+archive and CSV checks. After two failures check the peer timer and lease
+expiry. Certificate verification failures need investigation before retrying.
+Keep peer and hostname verification enabled. Compare client, remote address
+and downloaded byte count if failures persist.
+
 ## Private K3s rollout
 
 Use the BMOps publication procedure below. Confirm both worker labels,

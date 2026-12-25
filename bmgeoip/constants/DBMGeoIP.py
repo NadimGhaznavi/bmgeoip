@@ -4,11 +4,11 @@ from typing import Final
 
 
 class DBMGeoIP:
-    VERSION: Final[str] = "1.5.0"
+    VERSION: Final[str] = "1.5.1"
     CMDB_TYPE: Final[str] = "application"
     CMDB_SUBTYPE: Final[str] = "GeoIP Service"
     CMDB_SUPPLIER: Final[str] = "Nadim-Daniel"
-    CMDB_CODENAME: Final[str] = "Oarfish"
+    CMDB_CODENAME: Final[str] = "Pike"
     BASE_DIR: Final[str] = "/opt/prod/bmgeoip"
     SERVICE_USER: Final[str] = "bmgeoip"
     SERVICE_UNIT: Final[str] = "bmgeoip-server.service"

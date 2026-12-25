@@ -3,9 +3,11 @@
 from collections.abc import Iterator
 import csv
 from ipaddress import ip_address
+import logging
 import math
 from pathlib import Path
 import shutil
+import ssl
 from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
 from urllib.request import urlopen
@@ -36,18 +38,7 @@ class GeoIpSource:
         # Staging beside the destination keeps the final rename on one filesystem.
         with TemporaryDirectory(prefix=".bmgeoip-", dir=destination.parent) as directory:
             archive = Path(directory) / "source.zip"
-            with urlopen(self._url.format(version=version), timeout=self._timeout) as response:
-                length = response.headers.get('Content-Length') if hasattr(response, 'headers') else None
-                total = int(length) if length and length.isdigit() else None
-                received = 0
-                with archive.open("wb") as output:
-                    while chunk := response.read(1024 * 1024):
-                        output.write(chunk)
-                        received += len(chunk)
-                        if progress:
-                            progress('downloading', received, total)
-                if total is not None and received != total:
-                    raise OSError('Incomplete GeoIP archive download.')
+            self._download_archive(version, archive, progress)
             candidate = Path(directory) / "source.csv"
             if progress:
                 progress('extracting', 0, None)
@@ -61,6 +52,39 @@ class GeoIpSource:
                 if progress and count % 1000 == 0:
                     progress('validating', count, None)
             candidate.replace(destination)
+
+    def _download_archive(self, version, archive, progress):
+        url = self._url.format(version=version)
+        https = urlsplit(url).scheme == 'https'
+        for attempt in (1, 2):
+            # Truncate before opening a fresh connection. Never append or resume.
+            with archive.open('wb') as output, urlopen(url, timeout=self._timeout) as response:
+                if https and urlsplit(getattr(response, 'url', url)).scheme != 'https':
+                    raise OSError('GeoIP download redirected away from HTTPS.')
+                length = response.headers.get('Content-Length') if hasattr(response, 'headers') else None
+                total = int(length) if length and length.isdigit() else None
+                received = 0
+                while True:
+                    try:
+                        chunk = response.read(1024 * 1024)
+                    except ssl.SSLError as error:
+                        reason = getattr(error, 'reason', None)
+                        if (not https or isinstance(error, ssl.SSLCertVerificationError)
+                                or reason not in ('RECORD_LAYER_FAILURE', 'DECRYPTION_FAILED_OR_BAD_RECORD_MAC')):
+                            raise
+                        logging.warning('GeoIP IPv%d HTTPS read failed on attempt %d/2 after %d bytes (%s)',
+                                        version, attempt, received, reason)
+                        if attempt == 2:
+                            raise
+                        break
+                    if not chunk:
+                        if total is not None and received != total:
+                            raise OSError('Incomplete GeoIP archive download.')
+                        return
+                    output.write(chunk)
+                    received += len(chunk)
+                    if progress:
+                        progress('downloading', received, total)
 
     def rows(self, source: Path, version: int) -> Iterator[dict[str, str]]:
         """Yield validated CSV rows, preserving all fourteen fields as text."""

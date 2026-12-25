@@ -6,6 +6,22 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-25 @ 11:23
+
+### Summary
+
+A transient TLS record error can now recover during the current refresh
+without waiting for another host to claim the job.
+
+### Fixed
+
+- Restart only the affected HTTPS download once after a TLS record read
+  failure. Discard partial bytes, keep certificate verification enabled
+  and log the family, attempt, byte count and reason.
+- Test recovery and failure after staging IPv4, including preservation of
+  both published families and takeover after lease expiry. Document the
+  recovery procedure for operators.
+
 ## [1.5.0] - 2026-12-25 @ 10:33
 
 ### Summary
