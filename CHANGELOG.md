@@ -6,6 +6,8 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-25 @ 10:33
+
 ### Summary
 
 BMGeoIP can serve lookups from K3s while two independently installed native
