@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol fill="none" stroke="#FF8000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" id="person" viewBox="0 0 64 64">
+    <circle cx="32" cy="18" r="12"/><path d="M9 57v-3c0-24 46-24 46 0v3Z"/>
+  </symbol>
+  <symbol fill="none" stroke="#FF8000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" id="agent" viewBox="0 0 64 64">
+    <rect x="8" y="17" width="48" height="38" rx="8"/>
+    <path d="M32 17V6m-4 0h8M21 29v5m22-5v5M25 44h14M3 30v12m58-12v12"/>
+  </symbol>
+  <symbol fill="none" stroke="#FF8000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" id="book" viewBox="0 0 64 64">
+    <path d="M32 15Q21 6 5 10v40q16-4 27 5 11-9 27-5V10Q43 6 32 15v40M14 22l9 2m-9 9 9 2m18-11 9-2m-9 13 9-2"/>
+  </symbol>
+  <symbol fill="none" stroke="#FF8000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" id="code" viewBox="0 0 64 64">
+    <rect x="4" y="7" width="56" height="50" rx="6"/>
+    <path d="M5 20h54M13 14h1m7 0h1M21 31l-8 8 8 8m22-16 8 8-8 8M35 28l-6 22"/>
+  </symbol>
+  <symbol fill="none" stroke="#FF8000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" id="server" viewBox="0 0 64 64">
+    <rect x="5" y="7" width="54" height="21" rx="4"/><rect x="5" y="36" width="54" height="21" rx="4"/>
+    <path d="M14 17h1m8 0h1m15 0h11M14 46h1m8 0h1m15 0h11"/>
+  </symbol>
+  <symbol fill="none" stroke="#FF8000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" id="message" viewBox="0 0 64 64">
+    <rect x="5" y="12" width="54" height="40" rx="5"/><path d="M7 15l25 21 25-21"/>
+  </symbol>
+</svg>

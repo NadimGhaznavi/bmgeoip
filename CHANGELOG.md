@@ -6,6 +6,15 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+### Summary
+
+BMGeoIP now includes DevLog guidance so contributors can track work
+across project switches and record release tags during publication.
+
+### Added
+
+- Pin the BMForge DevLog skill and link its workflow from the project instructions.
+
 ## [1.5.1] - 2026-12-25 @ 11:23
 
 ### Summary

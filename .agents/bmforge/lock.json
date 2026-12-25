@@ -9,6 +9,21 @@
       "sha256": "d2c2977f13a9cae831cb928e3464e6a1b09f9c926f74b7e7bc3d1942fe9de22c",
       "source_commit": "9ffb5cec0bc3d03b7829e0e2496d96a9dad68f55",
       "spec_version": "0.9.0"
+    },
+    "bmforge-dl": {
+      "sha256": "96c8a68e588029ffeb94f337a49c50a0b61550cb6e3b01ea58a5de8953c37a95",
+      "source_commit": "9ffb5cec0bc3d03b7829e0e2496d96a9dad68f55",
+      "spec_version": "0.4.0"
+    },
+    "bmforge-github-pages": {
+      "sha256": "b8472a7720aa08c215d62229691f10d0b1b20e0a21ca73b1f45f93c0fb3ffb4f",
+      "source_commit": "9ffb5cec0bc3d03b7829e0e2496d96a9dad68f55",
+      "spec_version": "0.2.0"
+    },
+    "bmforge-graphics": {
+      "sha256": "cff3fd101b8bde16e94601061dbb6b105d6a20a962e56150657c22fc7a0abd9f",
+      "source_commit": "9ffb5cec0bc3d03b7829e0e2496d96a9dad68f55",
+      "spec_version": "0.1.0"
     }
   },
   "source_commit": "9ffb5cec0bc3d03b7829e0e2496d96a9dad68f55"
